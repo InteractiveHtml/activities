@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avoidant Attachment Comic</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Montserrat:wght@600;700;800&display=swap">
+<style>
+  /* Layout: comic page of bordered panels on the client's screen colour; 3 across, 2 on tablet, 1 stacked on phone */
+  :root {
+    --screen: #e4de74;      /* Coassemble screen colour */
+    --navy: #262262;        /* text, panel borders */
+    --ink: #131131;         /* darkest text */
+    --purple: #390070;
+    --magenta: #d22176;     /* playing state */
+    --teal-dark: #22808f;   /* buttons, focus */
+    --teal-pale: #d7f3f3;
+    --paper: #ffffff;
+    --font-title: "Montserrat", "Figtree", sans-serif;
+    --font-body: "proxima-nova", "Proxima Nova", "Figtree", sans-serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--screen);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-block: 24px 40px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  header { display: grid; gap: 8px; margin-bottom: 20px; }
+  .eyebrow {
+    font-family: var(--font-title); font-weight: 700; font-size: 0.78rem;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple); margin: 0;
+  }
+  h1 {
+    font-family: var(--font-title); font-weight: 800; color: var(--purple);
+    font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem); line-height: 1.15;
+    margin: 0; text-wrap: balance;
+  }
+  .subtitle { margin: 0; font-family: var(--font-title); font-weight: 600; font-size: 1.05rem; color: var(--purple); }
+  .intro { margin: 0; max-width: 62ch; color: var(--ink); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 20px; }
+  .btn {
+    font-family: var(--font-title); font-weight: 700; font-size: 0.95rem;
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 10px 18px;
+    border: 2px solid var(--navy); border-radius: 999px;
+    background: var(--navy); color: var(--paper); cursor: pointer;
+  }
+  .btn.secondary { background: var(--paper); color: var(--navy); }
+  .btn:hover { background: var(--purple); border-color: var(--purple); color: var(--paper); }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+
+  :focus-visible { outline: 4px solid var(--teal-dark); outline-offset: 3px; }
+
+  /* Comic page */
+  .page {
+    list-style: none; margin: 0; padding: 14px;
+    background: var(--paper);
+    border: 4px solid var(--navy);
+    display: grid; gap: 14px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 560px) { .page { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .page { grid-template-columns: repeat(3, 1fr); } }
+
+  .panel { display: grid; gap: 8px; align-content: start; min-width: 0; }
+
+  .panel-btn {
+    position: relative; display: block; width: 100%; padding: 0;
+    border: 3px solid var(--navy); background: var(--teal-pale);
+    cursor: pointer; text-align: left; font: inherit; color: inherit;
+  }
+  .panel-btn img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .panel-btn[aria-pressed="true"] { border-color: var(--magenta); box-shadow: 0 0 0 4px var(--magenta); }
+
+  .chip {
+    position: absolute; right: 10px; bottom: 10px;
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-title); font-weight: 700; font-size: 0.85rem;
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--navy); color: var(--paper);
+  }
+  .chip svg { width: 16px; height: 16px; }
+  .panel-btn:hover .chip { background: var(--purple); }
+  .panel-btn[aria-pressed="true"] .chip { background: var(--magenta); }
+
+  .progress { height: 6px; background: var(--teal-pale); border-radius: 3px; overflow: hidden; }
+  .progress span { display: block; height: 100%; width: 0; background: var(--magenta); }
+
+  details { border-top: 2px solid var(--teal-pale); padding-top: 6px; }
+  summary {
+    cursor: pointer; font-family: var(--font-title); font-weight: 700;
+    font-size: 0.9rem; color: var(--navy); min-height: 32px;
+    display: flex; align-items: center;
+  }
+  details p { margin: 6px 0 0; }
+  .speaker { font-weight: 700; color: var(--purple); }
+  .action { font-style: italic; }
+
+  .status { margin: 14px 0 0; font-weight: 700; color: var(--navy); min-height: 1.5em; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .panel-btn { transition: box-shadow .2s ease, border-color .2s ease; }
+  }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <header>
+    <h1>Avoidant attachment</h1>
+    <p class="subtitle">Dismissive, minimising response</p>
+    <p class="intro">Select each picture to hear what happens. Notice the parent's tone of voice and how the child reacts. You can play the scenes one by one, or use <strong>Play whole strip</strong> to hear it from start to finish.</p>
+  </header>
+
+  <div class="toolbar">
+    <button type="button" class="btn" id="playAll" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <span>Play whole strip</span>
+    </button>
+    <button type="button" class="btn secondary" id="toggleTranscripts" aria-pressed="false">
+      <span>Show all transcripts</span>
+    </button>
+  </div>
+
+  <ol class="page" id="page" aria-label="Comic strip, 5 scenes"></ol>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+</main>
+
+<script>
+  // Edit this list for each scene. Image + audio paths are relative to this file.
+  const PANELS = [
+    { img: "images/avoidant_01_fall_cry.png", audio: "audio/01_fall_cry.mp3",
+      alt: "A young boy has fallen over and is starting to cry, holding his scraped knee.",
+      lines: [["", "A child falls and starts crying."]] },
+    { img: "images/avoidant_02.png", audio: "audio/02_avoidant.mp3",
+      alt: "The parent stays where they are, not moving closer, with a flat, impatient expression. The boy is still crying.",
+      lines: [["Parent", "You're fine. Stop crying, it's just a little scrape. Big kids don't fuss over things like this."]] },
+    { img: "images/avoidant_03.png", audio: "audio/03_avoidant.mp3",
+      alt: "The boy sniffles and hesitates, looking up at the parent, still hurting.",
+      lines: [["Child", "But it hurts..."]] },
+    { img: "images/avoidant_04.png", audio: "audio/04_avoidant.mp3",
+      alt: "The parent speaks firmly and points him back towards play. The boy's face has gone blank and shut down.",
+      lines: [["Parent", "Shake it off. Go back and play, you're a big boy."]] },
+    { img: "images/avoidant_05.png", audio: "audio/05_avoidant.mp3",
+      alt: "The boy plays alone, face shut down, hiding how he feels.",
+      lines: [["Narrator", "When parents consistently minimise or dismiss a child's distress, the child learns that expressing emotion isn't safe or welcome. To preserve connection, they begin hiding their feelings."]] }
+  ];
+
+  const page = document.getElementById("page");
+  const status = document.getElementById("status");
+  const playAllBtn = document.getElementById("playAll");
+  const toggleBtn = document.getElementById("toggleTranscripts");
+  const total = PANELS.length;
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+
+  let current = null;     // index of panel currently loaded
+  let sequence = false;   // true while "Play whole scene" runs
+
+  const items = PANELS.map((p, i) => {
+    const n = i + 1;
+    const li = document.createElement("li");
+    li.className = "panel";
+    li.innerHTML = `
+      <button type="button" class="panel-btn" aria-pressed="false" aria-describedby="desc-${n}">
+        <img src="${p.img}" alt="" width="1200" height="900" loading="${i < 3 ? "eager" : "lazy"}">
+        <span class="chip">${ICON_PLAY}<span class="chip-label">Play scene ${n}</span></span>
+      </button>
+      <span class="sr-only" id="desc-${n}">${p.alt}</span>
+      <div class="progress" aria-hidden="true"><span></span></div>
+      <details>
+        <summary>Show transcript<span class="sr-only"> for scene ${n}</span></summary>
+        ${p.lines.map(([who, text]) => who ? `<p><span class="speaker">${who}:</span> ${text}</p>` : `<p class="action">${text}</p>`).join("")}
+      </details>`;
+    page.appendChild(li);
+
+    const audio = new Audio();
+    audio.preload = "none";
+    audio.src = p.audio;
+    const btn = li.querySelector(".panel-btn");
+    const chip = li.querySelector(".chip");
+    const bar = li.querySelector(".progress span");
+
+    audio.addEventListener("timeupdate", () => {
+      if (audio.duration) bar.style.width = (audio.currentTime / audio.duration * 100) + "%";
+    });
+    audio.addEventListener("ended", () => {
+      setState(i, false);
+      bar.style.width = "100%";
+      if (sequence && i + 1 < total) { play(i + 1); }
+      else if (sequence) { stopSequence(); status.textContent = "Comic strip finished."; }
+      else { status.textContent = `Scene ${n} finished.`; }
+    });
+    audio.addEventListener("error", () => {
+      setState(i, false);
+      status.textContent = `The audio for scene ${n} could not load. Check the file is in the audio folder.`;
+      if (sequence) stopSequence();
+    });
+
+    btn.addEventListener("click", () => {
+      if (sequence) stopSequence();
+      if (current === i && !audio.paused) { audio.pause(); setState(i, false); status.textContent = `Scene ${n} paused.`; }
+      else play(i);
+    });
+
+    return { audio, btn, chip, bar, li };
+  });
+
+  function setState(i, playing) {
+    const it = items[i], n = i + 1;
+    it.btn.setAttribute("aria-pressed", String(playing));
+    it.chip.innerHTML = (playing ? ICON_PAUSE : ICON_PLAY) +
+      `<span class="chip-label">${playing ? "Pause" : "Play"} scene ${n}</span>`;
+  }
+
+  function play(i) {
+    if (current !== null && current !== i) {
+      const prev = items[current];
+      prev.audio.pause(); prev.audio.currentTime = 0; setState(current, false);
+    }
+    current = i;
+    const it = items[i];
+    if (it.audio.ended) it.audio.currentTime = 0;
+    it.bar.style.width = "0%";
+    const p = it.audio.play();
+    if (p && p.catch) p.catch(() => { setState(i, false); status.textContent = "Audio could not start. Select the picture again."; });
+    setState(i, true);
+    status.textContent = `Playing scene ${i + 1} of ${total}.`;
+    if (sequence) it.li.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  function stopSequence() {
+    sequence = false;
+    playAllBtn.setAttribute("aria-pressed", "false");
+    playAllBtn.innerHTML = ICON_PLAY + "<span>Play whole strip</span>";
+  }
+
+  playAllBtn.addEventListener("click", () => {
+    if (sequence) {
+      if (current !== null) { items[current].audio.pause(); setState(current, false); }
+      stopSequence(); status.textContent = "Comic strip stopped.";
+      return;
+    }
+    sequence = true;
+    playAllBtn.setAttribute("aria-pressed", "true");
+    playAllBtn.innerHTML = ICON_PAUSE + "<span>Stop strip</span>";
+    items.forEach(it => { it.bar.style.width = "0%"; it.audio.currentTime = 0; });
+    play(0);
+  });
+
+  toggleBtn.addEventListener("click", () => {
+    const open = toggleBtn.getAttribute("aria-pressed") !== "true";
+    document.querySelectorAll("details").forEach(d => d.open = open);
+    toggleBtn.setAttribute("aria-pressed", String(open));
+    toggleBtn.querySelector("span").textContent = open ? "Hide all transcripts" : "Show all transcripts";
+  });
+</script>
+</body>
+</html>
